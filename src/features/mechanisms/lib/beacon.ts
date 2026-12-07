@@ -1,5 +1,6 @@
 import type { Actor, Outcome, World } from '../../../shared/document';
 import { withinReach } from '../../../shared/grid';
+import { isPassenger } from '../../lift/lib/lift';
 
 export function interactWithBeacon(world: World, actor: Actor): { world: World; outcome: Outcome } {
   const beacon = world.beacon;
@@ -12,6 +13,9 @@ export function interactWithBeacon(world: World, actor: Actor): { world: World; 
   }
   const giver = world.actors.find(other => other.id === beacon.holder);
   if (!giver || giver.id > actor.id || !withinReach(actor.position, giver.position)) {
+    return { world, outcome: { kind: 'miss' } };
+  }
+  if (world.lift && isPassenger(world.lift.car, giver.id)) {
     return { world, outcome: { kind: 'miss' } };
   }
   return {

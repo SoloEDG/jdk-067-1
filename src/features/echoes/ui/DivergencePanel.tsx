@@ -1,5 +1,6 @@
 import { seconds } from '../../../shared/clock';
 import type { Outcome } from '../../../shared/document';
+import { endName } from '../../lift/model/telemetry';
 import type { Divergence } from '../lib/divergence';
 
 function describe(outcome: Outcome) {
@@ -12,6 +13,9 @@ function describe(outcome: Outcome) {
     case 'drop': return '放下信标';
     case 'move': return '前进一格';
     case 'wait': return '原地等待';
+    case 'board': return `登上${endName(outcome.end)}升降厢`;
+    case 'ride': return '随升降厢运行';
+    case 'alight': return `离厢抵达${endName(outcome.end)}`;
   }
 }
 

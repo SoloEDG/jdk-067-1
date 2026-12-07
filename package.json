@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "vite build"
+    "build": "vite build",
+    "verify": "tsc -p tsconfig.verify.json && node verify/run.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

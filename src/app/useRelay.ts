@@ -4,6 +4,7 @@ import type { Action, Direction } from '../shared/document';
 import { addDirection } from '../shared/grid';
 import { initialSession, reviewTurns, sessionReducer } from './session';
 import { initialTurn } from './turn';
+import { station } from '../features/scene';
 
 const keyActions: Record<string, Action> = {
   arrowup: 'up', w: 'up',
@@ -41,7 +42,7 @@ export function useRelay() {
   const turns = useMemo(() => reviewedId ? reviewTurns(session.tapes, reviewedId) : null,
     [session.tapes, reviewedId]);
   const active = recording?.active ?? review?.active ?? 1;
-  const turn = recording?.turn ?? (review && turns?.[review.tick]) ?? initialTurn(active);
+  const turn = recording?.turn ?? (review && turns?.[review.tick]) ?? initialTurn(station, active);
   const divergences = recording ? turn.divergences : (turns?.at(-1)?.divergences ?? []);
   let current = turn.world.actors[active - 1].position;
   const route = (recording?.queue ?? []).flatMap(action => {

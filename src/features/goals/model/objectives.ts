@@ -11,7 +11,7 @@ export function relayProgress(world: World) {
 const roundHints = [
   '先到北侧信标旁，互动拾取。然后停在踏板 A 上，守住第一道闸门。',
   '等分身 1 拾取信标，在它身旁互动接过信标，再去踏板 B。',
-  '在分身 2 身边接过信标，沿中间通道穿过双门，前往出口。',
+  '在分身 2 身边接过信标，沿中间通道穿过双门，踩住东厅升降踏板召厢，乘厢下到撤离层后前往出口。',
 ];
 
 export function hintForRound(round: number) {

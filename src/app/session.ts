@@ -30,7 +30,7 @@ export function sessionReducer(session: Session, command: Command): Session {
     case 'start': {
       const active = session.tapes.length + 1;
       if (recording || active > roundLimit) return session;
-      return { ...session, recording: { active, turn: initialTurn(active), queue: [], paused: false },
+      return { ...session, recording: { active, turn: initialTurn(station, active), queue: [], paused: false },
         review: null, message: '' };
     }
     case 'cancel-edit':
@@ -47,7 +47,7 @@ export function sessionReducer(session: Session, command: Command): Session {
       const world = recording.turn.world;
       const actor = world.actors[recording.active - 1];
       const path = routeTo(station, world.gates, actor.position, command.point);
-      if (!path) return { ...session, recording: { ...recording, queue: [] }, message: '路线受阻。请等分身开启闸门。' };
+      if (!path) return { ...session, recording: { ...recording, queue: [] }, message: '路线受阻。请等分身开启闸门，或改乘升降厢。' };
       return { ...session, recording: { ...recording, queue: path }, message: '' };
     }
     case 'tick':
@@ -67,7 +67,7 @@ export function sessionReducer(session: Session, command: Command): Session {
       const tape = session.tapes[command.id - 1];
       if (recording || !tape) return session;
       const prefix = tape.frames.slice(0, command.interval.start).map(frame => frame.action);
-      const turn = runActions(session.tapes.slice(0, tape.id - 1), prefix).at(-1)!;
+      const turn = runActions(station, session.tapes.slice(0, tape.id - 1), prefix).at(-1)!;
       return {
         ...session,
         recording: {
@@ -81,12 +81,12 @@ export function sessionReducer(session: Session, command: Command): Session {
 
 export function reviewTurns(tapes: readonly Tape[], active: number) {
   const tape = tapes[active - 1];
-  return runActions(tapes.slice(0, active - 1), tape.frames.map(frame => frame.action), tape);
+  return runActions(station, tapes.slice(0, active - 1), tape.frames.map(frame => frame.action), tape);
 }
 
 function nextTick(session: Session, recording: Recording): Session {
   const past = session.tapes.slice(0, recording.active - 1);
-  const turn = advanceTurn(recording.turn, past, recording.queue[0] ?? 'wait');
+  const turn = advanceTurn(station, recording.turn, past, recording.queue[0] ?? 'wait');
   const outcome = turn.recorded.at(-1)?.outcome.kind;
   const stop = recording.edit?.interval.end ?? roundTicks;
   if (turn.world.tick < stop) {
@@ -98,7 +98,7 @@ function nextTick(session: Session, recording: Recording): Session {
   if (recording.edit) {
     const { interval } = recording.edit;
     const updated = replaceInterval(recording.edit.tape, interval, turn.recorded.slice(interval.start));
-    const replayed = runActions(past, updated).at(-1)!;
+    const replayed = runActions(station, past, updated).at(-1)!;
     tape = makeTape(recording.active, replayed.recorded);
   }
   const tapes = [...session.tapes];
